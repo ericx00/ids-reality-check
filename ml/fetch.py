@@ -1,13 +1,19 @@
-"""Download and sample the two NetFlow v2 datasets from their Hugging Face mirrors.
+"""Download and sample the two NetFlow v2 datasets.
+
+NF-CSE-CIC-IDS2018-v2 comes straight from the University of Queensland's data repository, whose
+download button is driven by JavaScript, so a headless browser presses it. NF-ToN-IoT-v2 comes from
+a Hugging Face mirror pinned to an exact revision. The SHA-256 of every downloaded file is recorded.
 
 Sampling is a fixed-seed Bernoulli draw over the whole file, so the sample is spread over the
-entire capture rather than its first rows. The exact file revision is recorded with the sample.
+entire capture rather than its first rows.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import zipfile
 import os
 import sys
 from pathlib import Path
@@ -21,11 +27,13 @@ DATASETS = {
     "cic2018": {
         "name": "NF-CSE-CIC-IDS2018-v2",
         "network": "a university testbed of 450 Windows and Linux machines on AWS (Canada, 2018)",
-        "repo": "Jetlime/NF-CSE-CIC-IDS2018-v2",
+        "source": "uq",
+        "uuid": "ce5161d0-ef9c-11ed-827d-e762de186848",
     },
     "toniot": {
         "name": "NF-ToN-IoT-v2",
         "network": "an IoT and industrial network testbed (UNSW Canberra, 2019)",
+        "source": "hf",
         "repo": "Nora9029/NF-ToN-IoT-v2",
     },
 }
@@ -42,12 +50,12 @@ def pick_file(files: list[str]) -> str:
     return test[0] if test else sorted(data)[0]
 
 
-def sample_csv(path: Path, target: int, rng: np.random.Generator) -> tuple[pd.DataFrame, int]:
-    size = path.stat().st_size
+def sample_csv(source, size: int, target: int, rng: np.random.Generator) -> tuple[pd.DataFrame, int]:
+    """Sample a CSV given as a path or an open binary file, whose uncompressed size is `size` bytes."""
     kept: list[pd.DataFrame] = []
     rows = 0
     rate: float | None = None
-    for chunk in pd.read_csv(path, usecols=COLUMNS, chunksize=500_000, low_memory=False):
+    for chunk in pd.read_csv(source, usecols=COLUMNS, chunksize=500_000, low_memory=False):
         if rate is None:
             # Estimate the row count from the first chunk's bytes per row.
             approx_rows = size / max(1, len(chunk.to_csv(index=False).encode()) / len(chunk))
@@ -72,23 +80,77 @@ def sample_parquet(path: Path, target: int, rng: np.random.Generator) -> tuple[p
     return pd.concat(kept, ignore_index=True), total
 
 
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def download_uq(uuid: str) -> tuple[Path, str]:
+    """Press the Download button on a UQ Research Data Manager file page and save the file."""
+    from playwright.sync_api import sync_playwright
+
+    page_url = f"https://rdm.uq.edu.au/files/{uuid}"
+    CACHE.mkdir(exist_ok=True)
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        context = browser.new_context(accept_downloads=True)
+        page = context.new_page()
+        page.goto(page_url, wait_until="networkidle", timeout=120_000)
+        button = page.get_by_role("button", name="Download file")
+        button.wait_for(timeout=120_000)
+        with page.expect_download(timeout=30 * 60_000) as pending:
+            button.click()
+        download = pending.value
+        name = Path(download.suggested_filename).name or f"{uuid}.zip"
+        target = CACHE / f"download-{name}"
+        download.save_as(target)
+        browser.close()
+    return target, page_url
+
+
+def open_csv(path: Path):
+    """Return (opened CSV, uncompressed size, member name) for a CSV or a zip holding one."""
+    if zipfile.is_zipfile(path):
+        archive = zipfile.ZipFile(path)
+        members = [m for m in archive.infolist() if m.filename.lower().endswith(".csv") and not m.filename.startswith("__MACOSX")]
+        if not members:
+            raise RuntimeError(f"no CSV inside {path.name}")
+        # The main flow file is by far the largest member.
+        member = max(members, key=lambda m: m.file_size)
+        return archive.open(member), member.file_size, member.filename
+    return path, path.stat().st_size, path.name
+
+
 def fetch(key: str, target: int, seed: int) -> dict:
-    from huggingface_hub import HfApi, hf_hub_download
-
     spec = DATASETS[key]
-    api = HfApi()
-    info = api.dataset_info(spec["repo"])
-    revision = info.sha
-    files = api.list_repo_files(spec["repo"], repo_type="dataset", revision=revision)
-    chosen = pick_file(files)
-    print(f"[{key}] {spec['repo']}@{revision[:8]}: downloading {chosen}", flush=True)
-    local = Path(hf_hub_download(spec["repo"], chosen, repo_type="dataset", revision=revision))
-
     rng = np.random.default_rng(seed)
-    if chosen.endswith(".parquet"):
-        raw, rows = sample_parquet(local, target, rng)
+    if spec["source"] == "uq":
+        print(f"[{key}] downloading {spec['name']} from the University of Queensland", flush=True)
+        local, source_url = download_uq(spec["uuid"])
+        source_label = "University of Queensland Research Data Manager"
+        version = "sha256:" + sha256(local)
+        handle, size, chosen = open_csv(local)
+        raw, rows = sample_csv(handle, size, target, rng)
     else:
-        raw, rows = sample_csv(local, target, rng)
+        from huggingface_hub import HfApi, hf_hub_download
+
+        api = HfApi()
+        revision = api.dataset_info(spec["repo"]).sha
+        files = api.list_repo_files(spec["repo"], repo_type="dataset", revision=revision)
+        chosen = pick_file(files)
+        print(f"[{key}] {spec['repo']}@{revision[:8]}: downloading {chosen}", flush=True)
+        local = Path(hf_hub_download(spec["repo"], chosen, repo_type="dataset", revision=revision))
+        source_url = f"https://huggingface.co/datasets/{spec['repo']}"
+        source_label = f"Hugging Face mirror {spec['repo']}"
+        version = f"revision {revision}"
+        if chosen.endswith(".parquet"):
+            raw, rows = sample_parquet(local, target, rng)
+        else:
+            raw, rows = sample_csv(local, local.stat().st_size, target, rng)
+
     frame = normalise(raw)
     CACHE.mkdir(exist_ok=True)
     frame.to_parquet(CACHE / f"{key}.parquet", index=False)
@@ -96,8 +158,9 @@ def fetch(key: str, target: int, seed: int) -> dict:
         "key": key,
         "name": spec["name"],
         "network": spec["network"],
-        "repo": spec["repo"],
-        "revision": revision,
+        "sourceUrl": source_url,
+        "sourceLabel": source_label,
+        "version": version,
         "file": chosen,
         "rowsInFile": int(rows),
         "rowsSampled": int(len(frame)),

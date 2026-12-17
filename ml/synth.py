@@ -33,8 +33,8 @@ def make(key: str, n: int, shift: float, seed: int, attacks: list[str]) -> None:
     CACHE.mkdir(exist_ok=True)
     out.to_parquet(CACHE / f"{key}.parquet", index=False)
     (CACHE / f"{key}.json").write_text(json.dumps({
-        "key": key, "name": f"synthetic-{key}", "network": "synthetic", "repo": "none",
-        "revision": "none", "file": "none", "rowsInFile": n, "rowsSampled": n, "synthetic": True,
+        "key": key, "name": f"synthetic-{key}", "network": "synthetic",
+        "sourceUrl": "https://example.invalid/", "sourceLabel": "synthetic", "version": "none", "file": "none", "rowsInFile": n, "rowsSampled": n, "synthetic": True,
     }))
 
 

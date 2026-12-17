@@ -2,6 +2,13 @@ import type { Metadata } from 'next'
 import { datasetKeys, isReady, pct, results } from '@/lib/results'
 import { DATASETS_URL, PAPER_URL, REPO_URL, SHORT_NAMES } from '@/lib/site'
 
+
+/** "sha256:abcdef…" or "revision abcdef…" shortened to its first 8 hex digits. */
+function shortVersion(v: string): string {
+  const m = /^(sha256:|revision )([0-9a-f]+)$/.exec(v)
+  return m ? `${m[1]}${m[2]!.slice(0, 8)}` : v
+}
+
 export const metadata: Metadata = { title: 'How it works' }
 
 export default function Method() {
@@ -59,10 +66,10 @@ export default function Method() {
                       {d.name}
                       <br />
                       <span className="small muted">
-                        <a href={`https://huggingface.co/datasets/${d.repo}`} rel="noopener noreferrer">
-                          {d.repo}
+                        <a href={d.sourceUrl} rel="noopener noreferrer">
+                          {d.sourceLabel}
                         </a>
-                        , file {d.file}, revision <span className="mono">{d.revision.slice(0, 8)}</span>
+                        , file {d.file}, <span className="mono">{shortVersion(d.version)}</span>
                       </span>
                     </th>
                     <td>{d.network}</td>
@@ -77,8 +84,9 @@ export default function Method() {
         </div>
       ) : null}
       <p>
-        The files come from public mirrors on Hugging Face, pinned to an exact revision. Each run samples flows at random
-        from the whole file with a fixed seed.
+        NF-CSE-CIC-IDS2018-v2 is downloaded from the University of Queensland&rsquo;s own data repository, and NF-ToN-IoT-v2
+        from a public Hugging Face mirror pinned to an exact revision. The fingerprint of each file is recorded above. Each
+        run samples flows at random from the whole file with a fixed seed.
       </p>
 
       <h2>The tests</h2>

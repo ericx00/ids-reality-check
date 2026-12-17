@@ -16,7 +16,7 @@ The site shows every result side by side, what the model leaned on, and which at
 
 | Part | What it does |
 | --- | --- |
-| `ml/fetch.py` | Downloads NF-CSE-CIC-IDS2018-v2 and NF-ToN-IoT-v2 from Hugging Face mirrors, pinned to an exact revision, and samples flows from the whole file with a fixed seed. |
+| `ml/fetch.py` | Downloads NF-CSE-CIC-IDS2018-v2 from the University of Queensland's data repository (a headless browser presses its download button) and NF-ToN-IoT-v2 from a Hugging Face mirror pinned to an exact revision, records each file's fingerprint, and samples flows from the whole file with a fixed seed. |
 | `ml/run.py` | Runs every experiment, exports a small forest for the browser, and writes `data/results.json`, `public/models/`, `public/samples/` and a parity fixture. |
 | `ml/synth.py` | Fake data with the same columns, so CI can run the whole pipeline in a minute. Results from it are marked synthetic, and the test suite refuses to ship them. |
 | `lib/forest.ts` | Scores flows with the exported forest. Inputs are rounded to float32 first, as scikit-learn does, and a test checks every score against scikit-learn's to a millionth. |

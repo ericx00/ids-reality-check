@@ -26,8 +26,9 @@ export interface DatasetInfo {
   key: string
   name: string
   network: string
-  repo: string
-  revision: string
+  sourceUrl: string
+  sourceLabel: string
+  version: string
   file: string
   rowsInFile: number
   rowsSampled: number

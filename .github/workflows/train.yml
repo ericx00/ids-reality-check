@@ -33,6 +33,8 @@ jobs:
           cache: pip
           cache-dependency-path: ml/requirements.txt
       - run: pip install -r ml/requirements.txt
+      - name: Install the headless browser for the UQ download
+        run: python -m playwright install --with-deps chromium
       - name: Download and sample the datasets
         working-directory: ml
         run: python fetch.py --rows "$SAMPLE_ROWS"
