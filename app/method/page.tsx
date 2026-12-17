@@ -89,6 +89,18 @@ export default function Method() {
         run samples flows at random from the whole file with a fixed seed.
       </p>
 
+      <p>
+        A few rate features divide by a flow&rsquo;s duration, which is sometimes zero, so the files hold some infinite
+        values. They are set to 0 before training, and the in-browser model does the same with anything that is not a
+        number
+        {r && datasetKeys(r).some((k) => (r.datasets[k]?.nonFiniteValuesSetToZero ?? 0) > 0)
+          ? ` (${datasetKeys(r)
+              .map((k) => `${r.datasets[k]!.name}: ${(r.datasets[k]!.nonFiniteValuesSetToZero ?? 0).toLocaleString('en-KE')} values`)
+              .join(', ')})`
+          : ''}
+        .
+      </p>
+
       <h2>The tests</h2>
       <ol>
         <li>

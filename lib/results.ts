@@ -34,6 +34,7 @@ export interface DatasetInfo {
   rowsSampled: number
   attackShare: number
   duplicateShare: number
+  nonFiniteValuesSetToZero?: number
   flowsAfterDedupe: number
   attackTypes: Record<string, number>
 }

@@ -16,6 +16,8 @@ export interface Forest {
   datasetName: string
 }
 
+const F32_MAX = 3.4028234663852886e38
+
 export function isForest(value: unknown): value is Forest {
   if (!value || typeof value !== 'object') return false
   const v = value as Partial<Forest>
@@ -51,7 +53,8 @@ export function attackProbability(forest: Forest, row: ArrayLike<number>): numbe
     throw new Error(`expected ${forest.features.length} features, got ${row.length}`)
   }
   // scikit-learn compares float32 inputs with float64 thresholds, so round to float32 first.
-  const x = Float64Array.from(row, (v) => Math.fround(Number.isFinite(v) ? v : 0))
+  // Values that are not finite count as 0 and the rest are capped at the float32 range, as in ml/run.py.
+  const x = Float64Array.from(row, (v) => Math.fround(Number.isFinite(v) ? Math.min(Math.max(v, -F32_MAX), F32_MAX) : 0))
   let sum = 0
   for (const tree of forest.trees) sum += scoreTree(tree, x)
   return sum / forest.trees.length

@@ -64,6 +64,22 @@ def fit_predict(kind: str, train: pd.DataFrame, test: pd.DataFrame, features: li
     return clf, clf.predict_proba(test[features].to_numpy(np.float32))[:, 1]
 
 
+# Some NetFlow v2 rate features divide by a zero duration, so a few rows hold infinity. The browser
+# (lib/forest.ts, lib/csv.ts) reads any value that is not a finite number as 0 and caps the rest
+# at the float32 range; this does the same, so both sides see identical inputs.
+F32_MAX = float(np.finfo(np.float32).max)
+
+
+def finite(frame: pd.DataFrame, features: list[str]) -> tuple[pd.DataFrame, int]:
+    values = frame[features].apply(pd.to_numeric, errors="coerce").to_numpy(np.float64, copy=True)
+    bad = ~np.isfinite(values)
+    values[bad] = 0.0
+    np.clip(values, -F32_MAX, F32_MAX, out=values)
+    out = frame.copy()
+    out[features] = values
+    return out, int(bad.sum())
+
+
 def dedupe(frame: pd.DataFrame) -> pd.DataFrame:
     """Drop repeated flows: identical behaviour and label. Repeats let a model pass by memory."""
     return frame.drop_duplicates(subset=BEHAVIOUR + [LABEL]).reset_index(drop=True)
@@ -128,7 +144,10 @@ def main() -> None:
     keys = sorted(p.stem for p in CACHE.glob("*.parquet"))
     if len(keys) < 2:
         raise SystemExit("need two datasets in ml/.cache; run fetch.py first")
-    data = {k: pd.read_parquet(CACHE / f"{k}.parquet") for k in keys}
+    numeric = sorted({f for fs in FEATURE_SETS.values() for f in fs} | set(BEHAVIOUR))
+    data, replaced = {}, {}
+    for k in keys:
+        data[k], replaced[k] = finite(pd.read_parquet(CACHE / f"{k}.parquet"), numeric)
     meta = {k: json.loads((CACHE / f"{k}.json").read_text()) for k in keys}
     clean = {k: dedupe(v) for k, v in data.items()}
 
@@ -138,6 +157,7 @@ def main() -> None:
         datasets[k] = {
             **meta[k],
             "attackShare": round(float(frame[LABEL].mean()), 6),
+            "nonFiniteValuesSetToZero": replaced[k],
             "duplicateShare": round(1 - len(clean[k]) / len(frame), 6),
             "flowsAfterDedupe": int(len(clean[k])),
             "attackTypes": {str(a): int(c) for a, c in frame.loc[frame[LABEL] == 1, ATTACK].value_counts().items()},
