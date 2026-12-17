@@ -164,7 +164,7 @@ export default function Home() {
                   label: i.feature,
                   value: i.importance,
                   highlight: IDENTIFIERS.includes(i.feature),
-                  ...(IDENTIFIERS.includes(i.feature) ? { note: 'lab address' } : {}),
+                  ...(IDENTIFIERS.includes(i.feature) ? { note: i.feature.includes('PORT') ? 'port' : 'IP address' } : {}),
                 }))}
               />
             </div>
