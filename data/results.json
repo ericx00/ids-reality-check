@@ -1,1 +1,881 @@
-{ "status": "pending" }
+{
+  "status": "ready",
+  "generatedAt": "2026-12-17T15:19:25+00:00",
+  "synthetic": false,
+  "versions": {
+    "scikit-learn": "1.10.0",
+    "pandas": "3.1.2"
+  },
+  "seed": 7,
+  "datasets": {
+    "cic2018": {
+      "key": "cic2018",
+      "name": "NF-CSE-CIC-IDS2018-v2",
+      "network": "a university testbed of 450 Windows and Linux machines on AWS (Canada, 2018)",
+      "sourceUrl": "https://rdm.uq.edu.au/files/ce5161d0-ef9c-11ed-827d-e762de186848",
+      "sourceLabel": "University of Queensland Research Data Manager",
+      "version": "sha256:ad6307995d08ff8825d0193d5a1cfa61cf3dc4c6f223962ba3762a7775b5dc24",
+      "file": "b3427ed8ad063a09_MOHANAD_A4706/data/NF-CSE-CIC-IDS2018-v2.csv",
+      "rowsInFile": 18893708,
+      "rowsSampled": 396947,
+      "attackShare": 0.120089,
+      "nonFiniteValuesSetToZero": 0,
+      "duplicateShare": 0.392823,
+      "flowsAfterDedupe": 241017,
+      "attackTypes": {
+        "DDOS attack-HOIC": 22727,
+        "DoS attacks-Hulk": 9247,
+        "DDoS attacks-LOIC-HTTP": 6403,
+        "Bot": 3055,
+        "Infilteration": 2424,
+        "SSH-Bruteforce": 2061,
+        "DoS attacks-GoldenEye": 573,
+        "FTP-BruteForce": 551,
+        "DoS attacks-SlowHTTPTest": 307,
+        "DoS attacks-Slowloris": 206,
+        "DDOS attack-LOIC-UDP": 49,
+        "Brute Force -Web": 41,
+        "Brute Force -XSS": 17,
+        "SQL Injection": 8
+      }
+    },
+    "toniot": {
+      "key": "toniot",
+      "name": "NF-ToN-IoT-v2",
+      "network": "an IoT and industrial network testbed (UNSW Canberra, 2019)",
+      "sourceUrl": "https://huggingface.co/datasets/Nora9029/NF-ToN-IoT-v2",
+      "sourceLabel": "Hugging Face mirror Nora9029/NF-ToN-IoT-v2",
+      "version": "revision 4e951f835487ee57ee5da5dae2eaeb704908ab38",
+      "file": "NF-ToN-IoT-v2-test.csv",
+      "rowsInFile": 3388100,
+      "rowsSampled": 400535,
+      "attackShare": 0.640076,
+      "nonFiniteValuesSetToZero": 0,
+      "duplicateShare": 0.73059,
+      "flowsAfterDedupe": 107908,
+      "attackTypes": {
+        "scanning": 88748,
+        "xss": 58445,
+        "ddos": 48133,
+        "password": 27457,
+        "dos": 16692,
+        "injection": 16237,
+        "backdoor": 394,
+        "mitm": 179,
+        "ransomware": 88
+      }
+    }
+  },
+  "experiments": [
+    {
+      "id": "lab-all-cic2018",
+      "group": "lab",
+      "train": "cic2018",
+      "test": "cic2018",
+      "features": "all",
+      "dedupe": false,
+      "model": "rf",
+      "metrics": {
+        "accuracy": 0.995214,
+        "precision": 0.99574,
+        "recall": 0.964268,
+        "f1": 0.979751,
+        "falsePositiveRate": 0.000563,
+        "rocAuc": 0.99875,
+        "confusion": {
+          "tn": 104725,
+          "fp": 59,
+          "fn": 511,
+          "tp": 13790
+        }
+      }
+    },
+    {
+      "id": "lab-behaviour-cic2018",
+      "group": "lab",
+      "train": "cic2018",
+      "test": "cic2018",
+      "features": "behaviour",
+      "dedupe": false,
+      "model": "rf",
+      "metrics": {
+        "accuracy": 0.993727,
+        "precision": 0.983795,
+        "recall": 0.963639,
+        "f1": 0.973613,
+        "falsePositiveRate": 0.002166,
+        "rocAuc": 0.983675,
+        "confusion": {
+          "tn": 104557,
+          "fp": 227,
+          "fn": 520,
+          "tp": 13781
+        }
+      }
+    },
+    {
+      "id": "lab-clean-cic2018",
+      "group": "lab",
+      "train": "cic2018",
+      "test": "cic2018",
+      "features": "behaviour",
+      "dedupe": true,
+      "model": "rf",
+      "metrics": {
+        "accuracy": 0.989669,
+        "precision": 0.957085,
+        "recall": 0.924593,
+        "f1": 0.940559,
+        "falsePositiveRate": 0.00402,
+        "rocAuc": 0.965864,
+        "confusion": {
+          "tn": 65649,
+          "fp": 265,
+          "fn": 482,
+          "tp": 5910
+        },
+        "perAttack": {
+          "DoS attacks-Hulk": {
+            "flows": 2723,
+            "caught": 1.0
+          },
+          "DDOS attack-HOIC": {
+            "flows": 2691,
+            "caught": 1.0
+          },
+          "Infilteration": {
+            "flows": 516,
+            "caught": 0.06782945736434108
+          },
+          "DoS attacks-GoldenEye": {
+            "flows": 162,
+            "caught": 1.0
+          },
+          "DDoS attacks-LOIC-HTTP": {
+            "flows": 145,
+            "caught": 1.0
+          },
+          "SSH-Bruteforce": {
+            "flows": 110,
+            "caught": 1.0
+          },
+          "Bot": {
+            "flows": 14,
+            "caught": 0.9285714285714286
+          },
+          "DoS attacks-Slowloris": {
+            "flows": 12,
+            "caught": 1.0
+          },
+          "DDOS attack-LOIC-UDP": {
+            "flows": 6,
+            "caught": 1.0
+          },
+          "Brute Force -Web": {
+            "flows": 5,
+            "caught": 1.0
+          },
+          "Brute Force -XSS": {
+            "flows": 4,
+            "caught": 1.0
+          },
+          "FTP-BruteForce": {
+            "flows": 3,
+            "caught": 1.0
+          },
+          "DoS attacks-SlowHTTPTest": {
+            "flows": 1,
+            "caught": 1.0
+          }
+        }
+      }
+    },
+    {
+      "id": "baseline-attack-cic2018",
+      "group": "baseline",
+      "train": null,
+      "test": "cic2018",
+      "features": null,
+      "dedupe": true,
+      "model": "always-attack",
+      "metrics": {
+        "accuracy": 0.088402,
+        "precision": 0.088402,
+        "recall": 1.0,
+        "f1": 0.162444,
+        "falsePositiveRate": 1.0,
+        "rocAuc": 0.5,
+        "confusion": {
+          "tn": 0,
+          "fp": 65914,
+          "fn": 0,
+          "tp": 6392
+        }
+      }
+    },
+    {
+      "id": "baseline-benign-cic2018",
+      "group": "baseline",
+      "train": null,
+      "test": "cic2018",
+      "features": null,
+      "dedupe": true,
+      "model": "always-benign",
+      "metrics": {
+        "accuracy": 0.911598,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "rocAuc": 0.5,
+        "confusion": {
+          "tn": 65914,
+          "fp": 0,
+          "fn": 6392,
+          "tp": 0
+        }
+      }
+    },
+    {
+      "id": "lab-all-toniot",
+      "group": "lab",
+      "train": "toniot",
+      "test": "toniot",
+      "features": "all",
+      "dedupe": false,
+      "model": "rf",
+      "metrics": {
+        "accuracy": 0.995123,
+        "precision": 0.994583,
+        "recall": 0.997816,
+        "f1": 0.996197,
+        "falsePositiveRate": 0.009665,
+        "rocAuc": 0.999246,
+        "confusion": {
+          "tn": 42831,
+          "fp": 418,
+          "fn": 168,
+          "tp": 76744
+        }
+      }
+    },
+    {
+      "id": "lab-behaviour-toniot",
+      "group": "lab",
+      "train": "toniot",
+      "test": "toniot",
+      "features": "behaviour",
+      "dedupe": false,
+      "model": "rf",
+      "metrics": {
+        "accuracy": 0.994732,
+        "precision": 0.995222,
+        "recall": 0.996555,
+        "f1": 0.995888,
+        "falsePositiveRate": 0.008509,
+        "rocAuc": 0.998728,
+        "confusion": {
+          "tn": 42881,
+          "fp": 368,
+          "fn": 265,
+          "tp": 76647
+        }
+      }
+    },
+    {
+      "id": "lab-clean-toniot",
+      "group": "lab",
+      "train": "toniot",
+      "test": "toniot",
+      "features": "behaviour",
+      "dedupe": true,
+      "model": "rf",
+      "metrics": {
+        "accuracy": 0.97708,
+        "precision": 0.98318,
+        "recall": 0.988711,
+        "f1": 0.985938,
+        "falsePositiveRate": 0.073384,
+        "rocAuc": 0.986648,
+        "confusion": {
+          "tn": 5619,
+          "fp": 445,
+          "fn": 297,
+          "tp": 26012
+        },
+        "perAttack": {
+          "xss": {
+            "flows": 12609,
+            "caught": 0.9972242049329844
+          },
+          "dos": {
+            "flows": 4255,
+            "caught": 0.991304347826087
+          },
+          "ddos": {
+            "flows": 3618,
+            "caught": 0.9947484798231067
+          },
+          "password": {
+            "flows": 2965,
+            "caught": 0.9956155143338955
+          },
+          "injection": {
+            "flows": 2260,
+            "caught": 0.9969026548672566
+          },
+          "scanning": {
+            "flows": 531,
+            "caught": 0.664783427495292
+          },
+          "mitm": {
+            "flows": 56,
+            "caught": 0.8928571428571429
+          },
+          "ransomware": {
+            "flows": 11,
+            "caught": 0.8181818181818182
+          },
+          "backdoor": {
+            "flows": 4,
+            "caught": 1.0
+          }
+        }
+      }
+    },
+    {
+      "id": "baseline-attack-toniot",
+      "group": "baseline",
+      "train": null,
+      "test": "toniot",
+      "features": null,
+      "dedupe": true,
+      "model": "always-attack",
+      "metrics": {
+        "accuracy": 0.812683,
+        "precision": 0.812683,
+        "recall": 1.0,
+        "f1": 0.896663,
+        "falsePositiveRate": 1.0,
+        "rocAuc": 0.5,
+        "confusion": {
+          "tn": 0,
+          "fp": 6064,
+          "fn": 0,
+          "tp": 26309
+        }
+      }
+    },
+    {
+      "id": "baseline-benign-toniot",
+      "group": "baseline",
+      "train": null,
+      "test": "toniot",
+      "features": null,
+      "dedupe": true,
+      "model": "always-benign",
+      "metrics": {
+        "accuracy": 0.187317,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "rocAuc": 0.5,
+        "confusion": {
+          "tn": 6064,
+          "fp": 0,
+          "fn": 26309,
+          "tp": 0
+        }
+      }
+    },
+    {
+      "id": "cross-rf-cic2018-to-toniot",
+      "group": "cross",
+      "train": "cic2018",
+      "test": "toniot",
+      "features": "behaviour",
+      "dedupe": true,
+      "model": "rf",
+      "metrics": {
+        "accuracy": 0.21877,
+        "precision": 0.882897,
+        "recall": 0.044621,
+        "f1": 0.084948,
+        "falsePositiveRate": 0.025677,
+        "rocAuc": 0.510786,
+        "confusion": {
+          "tn": 19694,
+          "fp": 519,
+          "fn": 83782,
+          "tp": 3913
+        },
+        "perAttack": {
+          "xss": {
+            "flows": 41830,
+            "caught": 0.054482428878795126
+          },
+          "dos": {
+            "flows": 13943,
+            "caught": 0.00724377823997705
+          },
+          "ddos": {
+            "flows": 12389,
+            "caught": 0.023165711518282346
+          },
+          "password": {
+            "flows": 9899,
+            "caught": 0.051318314981311244
+          },
+          "injection": {
+            "flows": 7624,
+            "caught": 0.04839979013641133
+          },
+          "scanning": {
+            "flows": 1778,
+            "caught": 0.20697412823397077
+          },
+          "mitm": {
+            "flows": 179,
+            "caught": 0.00558659217877095
+          },
+          "ransomware": {
+            "flows": 42,
+            "caught": 0.0
+          },
+          "backdoor": {
+            "flows": 11,
+            "caught": 0.0
+          }
+        }
+      }
+    },
+    {
+      "id": "cross-hgb-cic2018-to-toniot",
+      "group": "cross",
+      "train": "cic2018",
+      "test": "toniot",
+      "features": "behaviour",
+      "dedupe": true,
+      "model": "hgb",
+      "metrics": {
+        "accuracy": 0.26771,
+        "precision": 0.833885,
+        "recall": 0.12353,
+        "f1": 0.215184,
+        "falsePositiveRate": 0.106763,
+        "rocAuc": 0.559194,
+        "confusion": {
+          "tn": 18055,
+          "fp": 2158,
+          "fn": 76862,
+          "tp": 10833
+        },
+        "perAttack": {
+          "xss": {
+            "flows": 41830,
+            "caught": 0.05775759024623476
+          },
+          "dos": {
+            "flows": 13943,
+            "caught": 0.0002151617299003084
+          },
+          "ddos": {
+            "flows": 12389,
+            "caught": 0.4014044717087739
+          },
+          "password": {
+            "flows": 9899,
+            "caught": 0.176987574502475
+          },
+          "injection": {
+            "flows": 7624,
+            "caught": 0.1723504721930745
+          },
+          "scanning": {
+            "flows": 1778,
+            "caught": 0.2075365579302587
+          },
+          "mitm": {
+            "flows": 179,
+            "caught": 0.00558659217877095
+          },
+          "ransomware": {
+            "flows": 42,
+            "caught": 0.0
+          },
+          "backdoor": {
+            "flows": 11,
+            "caught": 0.45454545454545453
+          }
+        }
+      }
+    },
+    {
+      "id": "cross-all-cic2018-to-toniot",
+      "group": "cross",
+      "train": "cic2018",
+      "test": "toniot",
+      "features": "all",
+      "dedupe": true,
+      "model": "rf",
+      "metrics": {
+        "accuracy": 0.188188,
+        "precision": 0.587361,
+        "recall": 0.003603,
+        "f1": 0.007163,
+        "falsePositiveRate": 0.010983,
+        "rocAuc": 0.602773,
+        "confusion": {
+          "tn": 19991,
+          "fp": 222,
+          "fn": 87379,
+          "tp": 316
+        }
+      }
+    },
+    {
+      "id": "cross-rf-toniot-to-cic2018",
+      "group": "cross",
+      "train": "toniot",
+      "test": "cic2018",
+      "features": "behaviour",
+      "dedupe": true,
+      "model": "rf",
+      "metrics": {
+        "accuracy": 0.748072,
+        "precision": 0.010336,
+        "recall": 0.019526,
+        "f1": 0.013517,
+        "falsePositiveRate": 0.181283,
+        "rocAuc": 0.492933,
+        "confusion": {
+          "tn": 179882,
+          "fp": 39830,
+          "fn": 20889,
+          "tp": 416
+        },
+        "perAttack": {
+          "DoS attacks-Hulk": {
+            "flows": 8905,
+            "caught": 0.00044918585064570465
+          },
+          "DDOS attack-HOIC": {
+            "flows": 8827,
+            "caught": 0.0
+          },
+          "Infilteration": {
+            "flows": 1837,
+            "caught": 0.21883505715841045
+          },
+          "DoS attacks-GoldenEye": {
+            "flows": 571,
+            "caught": 0.010507880910683012
+          },
+          "DDoS attacks-LOIC-HTTP": {
+            "flows": 535,
+            "caught": 0.0
+          },
+          "SSH-Bruteforce": {
+            "flows": 434,
+            "caught": 0.0
+          },
+          "Bot": {
+            "flows": 60,
+            "caught": 0.0
+          },
+          "DDOS attack-LOIC-UDP": {
+            "flows": 49,
+            "caught": 0.0
+          },
+          "DoS attacks-Slowloris": {
+            "flows": 40,
+            "caught": 0.1
+          },
+          "Brute Force -Web": {
+            "flows": 19,
+            "caught": 0.0
+          },
+          "FTP-BruteForce": {
+            "flows": 10,
+            "caught": 0.0
+          },
+          "Brute Force -XSS": {
+            "flows": 9,
+            "caught": 0.0
+          },
+          "DoS attacks-SlowHTTPTest": {
+            "flows": 8,
+            "caught": 0.0
+          },
+          "SQL Injection": {
+            "flows": 1,
+            "caught": 0.0
+          }
+        }
+      }
+    },
+    {
+      "id": "cross-hgb-toniot-to-cic2018",
+      "group": "cross",
+      "train": "toniot",
+      "test": "cic2018",
+      "features": "behaviour",
+      "dedupe": true,
+      "model": "hgb",
+      "metrics": {
+        "accuracy": 0.661567,
+        "precision": 0.093131,
+        "recall": 0.323727,
+        "f1": 0.144649,
+        "falsePositiveRate": 0.305673,
+        "rocAuc": 0.384477,
+        "confusion": {
+          "tn": 152552,
+          "fp": 67160,
+          "fn": 14408,
+          "tp": 6897
+        },
+        "perAttack": {
+          "DoS attacks-Hulk": {
+            "flows": 8905,
+            "caught": 0.6842223469960697
+          },
+          "DDOS attack-HOIC": {
+            "flows": 8827,
+            "caught": 0.0
+          },
+          "Infilteration": {
+            "flows": 1837,
+            "caught": 0.362003266194883
+          },
+          "DoS attacks-GoldenEye": {
+            "flows": 571,
+            "caught": 0.02626970227670753
+          },
+          "DDoS attacks-LOIC-HTTP": {
+            "flows": 535,
+            "caught": 0.0
+          },
+          "SSH-Bruteforce": {
+            "flows": 434,
+            "caught": 0.2626728110599078
+          },
+          "Bot": {
+            "flows": 60,
+            "caught": 0.0
+          },
+          "DDOS attack-LOIC-UDP": {
+            "flows": 49,
+            "caught": 0.0
+          },
+          "DoS attacks-Slowloris": {
+            "flows": 40,
+            "caught": 0.25
+          },
+          "Brute Force -Web": {
+            "flows": 19,
+            "caught": 0.0
+          },
+          "FTP-BruteForce": {
+            "flows": 10,
+            "caught": 0.0
+          },
+          "Brute Force -XSS": {
+            "flows": 9,
+            "caught": 0.0
+          },
+          "DoS attacks-SlowHTTPTest": {
+            "flows": 8,
+            "caught": 0.0
+          },
+          "SQL Injection": {
+            "flows": 1,
+            "caught": 0.0
+          }
+        }
+      }
+    },
+    {
+      "id": "cross-all-toniot-to-cic2018",
+      "group": "cross",
+      "train": "toniot",
+      "test": "cic2018",
+      "features": "all",
+      "dedupe": true,
+      "model": "rf",
+      "metrics": {
+        "accuracy": 0.776061,
+        "precision": 0.115978,
+        "recall": 0.231542,
+        "f1": 0.154545,
+        "falsePositiveRate": 0.171138,
+        "rocAuc": 0.602551,
+        "confusion": {
+          "tn": 182111,
+          "fp": 37601,
+          "fn": 16372,
+          "tp": 4933
+        }
+      }
+    }
+  ],
+  "importances": {
+    "cic2018": [
+      {
+        "feature": "IPV4_SRC_ADDR",
+        "importance": 0.140861
+      },
+      {
+        "feature": "DURATION_IN",
+        "importance": 0.130146
+      },
+      {
+        "feature": "FLOW_DURATION_MILLISECONDS",
+        "importance": 0.114163
+      },
+      {
+        "feature": "SRC_TO_DST_AVG_THROUGHPUT",
+        "importance": 0.102138
+      },
+      {
+        "feature": "IPV4_DST_ADDR",
+        "importance": 0.076207
+      },
+      {
+        "feature": "L7_PROTO",
+        "importance": 0.049352
+      },
+      {
+        "feature": "L4_DST_PORT",
+        "importance": 0.038865
+      },
+      {
+        "feature": "MAX_IP_PKT_LEN",
+        "importance": 0.034033
+      },
+      {
+        "feature": "MAX_TTL",
+        "importance": 0.028218
+      },
+      {
+        "feature": "TCP_WIN_MAX_OUT",
+        "importance": 0.026795
+      }
+    ],
+    "toniot": [
+      {
+        "feature": "SRC_TO_DST_SECOND_BYTES",
+        "importance": 0.100587
+      },
+      {
+        "feature": "LONGEST_FLOW_PKT",
+        "importance": 0.089012
+      },
+      {
+        "feature": "L4_DST_PORT",
+        "importance": 0.085961
+      },
+      {
+        "feature": "MAX_IP_PKT_LEN",
+        "importance": 0.084376
+      },
+      {
+        "feature": "L7_PROTO",
+        "importance": 0.07989
+      },
+      {
+        "feature": "IPV4_SRC_ADDR",
+        "importance": 0.068761
+      },
+      {
+        "feature": "SRC_TO_DST_AVG_THROUGHPUT",
+        "importance": 0.065665
+      },
+      {
+        "feature": "IN_BYTES",
+        "importance": 0.056338
+      },
+      {
+        "feature": "TCP_WIN_MAX_IN",
+        "importance": 0.050976
+      },
+      {
+        "feature": "IPV4_DST_ADDR",
+        "importance": 0.047744
+      }
+    ]
+  },
+  "browserModels": {
+    "cic2018": {
+      "file": "/models/cic2018.json",
+      "trees": 25,
+      "nodes": 7413,
+      "lab": {
+        "accuracy": 0.992905,
+        "precision": 1.0,
+        "recall": 0.919743,
+        "f1": 0.958194,
+        "falsePositiveRate": 0.0,
+        "rocAuc": 0.972965,
+        "confusion": {
+          "tn": 65914,
+          "fp": 0,
+          "fn": 513,
+          "tp": 5879
+        }
+      },
+      "cross": {
+        "toniot": {
+          "accuracy": 0.208261,
+          "precision": 0.868078,
+          "recall": 0.030389,
+          "f1": 0.058723,
+          "falsePositiveRate": 0.020037,
+          "rocAuc": 0.504129,
+          "confusion": {
+            "tn": 19808,
+            "fp": 405,
+            "fn": 85030,
+            "tp": 2665
+          }
+        }
+      }
+    },
+    "toniot": {
+      "file": "/models/toniot.json",
+      "trees": 25,
+      "nodes": 7975,
+      "lab": {
+        "accuracy": 0.973929,
+        "precision": 0.977284,
+        "recall": 0.990954,
+        "f1": 0.984071,
+        "falsePositiveRate": 0.099934,
+        "rocAuc": 0.990699,
+        "confusion": {
+          "tn": 5458,
+          "fp": 606,
+          "fn": 238,
+          "tp": 26071
+        }
+      },
+      "cross": {
+        "cic2018": {
+          "accuracy": 0.68959,
+          "precision": 0.014235,
+          "recall": 0.036799,
+          "f1": 0.020528,
+          "falsePositiveRate": 0.24711,
+          "rocAuc": 0.535658,
+          "confusion": {
+            "tn": 165419,
+            "fp": 54293,
+            "fn": 20521,
+            "tp": 784
+          }
+        }
+      }
+    }
+  }
+}
