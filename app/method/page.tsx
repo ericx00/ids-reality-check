@@ -90,12 +90,12 @@ export default function Method() {
       </p>
 
       <p>
-        A few rate features divide by a flow&rsquo;s duration, which is sometimes zero, so the files hold some infinite
-        values. They are set to 0 before training, and the in-browser model does the same with anything that is not a
-        number
-        {r && datasetKeys(r).some((k) => (r.datasets[k]?.nonFiniteValuesSetToZero ?? 0) > 0)
-          ? ` (${datasetKeys(r)
-              .map((k) => `${r.datasets[k]!.name}: ${(r.datasets[k]!.nonFiniteValuesSetToZero ?? 0).toLocaleString('en-KE')} values`)
+        A few rate features divide by a flow&rsquo;s duration, which can be zero, so a value can come out infinite or
+        too large to store. Such values are set to 0, or capped at the largest value a model input can hold, before
+        training. The in-browser model does the same
+        {r && datasetKeys(r).some((k) => (r.datasets[k]?.valuesCleaned ?? 0) > 0)
+          ? ` (values changed: ${datasetKeys(r)
+              .map((k) => `${r.datasets[k]!.name} ${(r.datasets[k]!.valuesCleaned ?? 0).toLocaleString('en-KE')}`)
               .join(', ')})`
           : ''}
         .

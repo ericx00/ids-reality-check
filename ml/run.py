@@ -74,10 +74,11 @@ def finite(frame: pd.DataFrame, features: list[str]) -> tuple[pd.DataFrame, int]
     values = frame[features].apply(pd.to_numeric, errors="coerce").to_numpy(np.float64, copy=True)
     bad = ~np.isfinite(values)
     values[bad] = 0.0
+    too_big = np.abs(values) > F32_MAX
     np.clip(values, -F32_MAX, F32_MAX, out=values)
     out = frame.copy()
     out[features] = values
-    return out, int(bad.sum())
+    return out, int(bad.sum() + too_big.sum())
 
 
 def dedupe(frame: pd.DataFrame) -> pd.DataFrame:
@@ -157,7 +158,7 @@ def main() -> None:
         datasets[k] = {
             **meta[k],
             "attackShare": round(float(frame[LABEL].mean()), 6),
-            "nonFiniteValuesSetToZero": replaced[k],
+            "valuesCleaned": replaced[k],
             "duplicateShare": round(1 - len(clean[k]) / len(frame), 6),
             "flowsAfterDedupe": int(len(clean[k])),
             "attackTypes": {str(a): int(c) for a, c in frame.loc[frame[LABEL] == 1, ATTACK].value_counts().items()},

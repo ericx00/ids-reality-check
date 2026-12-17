@@ -34,7 +34,8 @@ export interface DatasetInfo {
   rowsSampled: number
   attackShare: number
   duplicateShare: number
-  nonFiniteValuesSetToZero?: number
+  /** Values that were infinite, missing or beyond the float32 range, and so set to 0 or capped. */
+  valuesCleaned?: number
   flowsAfterDedupe: number
   attackTypes: Record<string, number>
 }

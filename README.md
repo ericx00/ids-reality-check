@@ -12,6 +12,20 @@ Network intrusion detection tutorials train a random forest on a public attack d
 
 The site shows every result side by side, what the model leaned on, and which attack types get through on a new network. A small version of the model runs in your browser: replay held-out flows from either dataset, or score your own NetFlow CSV without uploading it.
 
+## What it found
+
+Trained on about 400,000 real flows from each dataset (December 2026 run):
+
+| Test | CIC-IDS2018 | ToN-IoT |
+| --- | --- | --- |
+| The tutorial way: accuracy | 99.5% | 99.5% |
+| The tutorial way: attacks caught | 96.4% | 99.8% |
+| Without repeats: attacks caught | 92.5% | 98.9% |
+| Random forest on a new network: attacks caught | 4.5% | 2.0% |
+| Gradient boosting on a new network: attacks caught | 12.4% | 32.4% |
+
+The first column under "new network" is a model trained on CIC-IDS2018 and tested on ToN-IoT, and the second is the reverse. The model that scored 99.5% in the lab catches between 2% and 32% of attacks on a network it has not seen. Trained on ToN-IoT and tested on CIC-IDS2018, the random forest's 74.8% accuracy is below the 91.2% you get by calling every flow normal. Exact repeats made up 39% of the CIC-IDS2018 sample and 73% of the ToN-IoT sample.
+
 ## How it is built
 
 | Part | What it does |
