@@ -1,0 +1,30 @@
+{
+  "name": "ids-reality-check",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A network intrusion detector that scores 99% in the lab, tested honestly: repeated flows removed, IP addresses and ports removed, and tested on a network it has never seen. Trained in GitHub Actions, scored in the browser.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
