@@ -1,6 +1,6 @@
 {
   "status": "ready",
-  "generatedAt": "2026-12-17T15:19:25+00:00",
+  "generatedAt": "2026-12-17T15:29:59+00:00",
   "synthetic": false,
   "versions": {
     "scikit-learn": "1.10.0",
@@ -19,7 +19,7 @@
       "rowsInFile": 18893708,
       "rowsSampled": 396947,
       "attackShare": 0.120089,
-      "nonFiniteValuesSetToZero": 0,
+      "valuesCleaned": 9,
       "duplicateShare": 0.392823,
       "flowsAfterDedupe": 241017,
       "attackTypes": {
@@ -50,7 +50,7 @@
       "rowsInFile": 3388100,
       "rowsSampled": 400535,
       "attackShare": 0.640076,
-      "nonFiniteValuesSetToZero": 0,
+      "valuesCleaned": 3,
       "duplicateShare": 0.73059,
       "flowsAfterDedupe": 107908,
       "attackTypes": {
