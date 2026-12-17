@@ -98,9 +98,15 @@ def download_uq(uuid: str) -> tuple[Path, str]:
         browser = p.chromium.launch()
         context = browser.new_context(accept_downloads=True)
         page = context.new_page()
-        page.goto(page_url, wait_until="networkidle", timeout=120_000)
+        # The page keeps background requests open, so wait for the button rather than a quiet network.
+        page.goto(page_url, wait_until="domcontentloaded", timeout=180_000)
         button = page.get_by_role("button", name="Download file")
-        button.wait_for(timeout=120_000)
+        try:
+            button.wait_for(timeout=180_000)
+        except Exception:
+            print(f"[uq] page never showed its Download button; title {page.title()!r}", flush=True)
+            print(page.inner_text("body")[:1500], flush=True)
+            raise
         with page.expect_download(timeout=30 * 60_000) as pending:
             button.click()
         download = pending.value
