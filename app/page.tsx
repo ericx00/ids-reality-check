@@ -15,6 +15,7 @@ import {
 } from '@/lib/results'
 import { SHORT_NAMES } from '@/lib/site'
 import { Pending } from './pending'
+import { DossierTabs } from './dossier-tabs'
 
 const name = (k: string) => SHORT_NAMES[k] ?? k
 
@@ -32,7 +33,7 @@ function rowsFor(r: ReadyResults, k: string) {
   ]
 }
 
-function ResultsTable({ r, k }: { r: ReadyResults; k: string }) {
+function EvidenceTable({ r, k }: { r: ReadyResults; k: string }) {
   return (
     <div className="table-wrap">
       <table>
@@ -40,15 +41,9 @@ function ResultsTable({ r, k }: { r: ReadyResults; k: string }) {
         <thead>
           <tr>
             <th scope="col">Test</th>
-            <th scope="col" className="num">
-              Right overall
-            </th>
-            <th scope="col" className="num">
-              Attacks caught
-            </th>
-            <th scope="col" className="num">
-              Normal flows flagged
-            </th>
+            <th scope="col" className="num">Right overall</th>
+            <th scope="col" className="num">Attacks caught</th>
+            <th scope="col" className="num">Normal flows flagged</th>
           </tr>
         </thead>
         <tbody>
@@ -73,10 +68,13 @@ function ResultsTable({ r, k }: { r: ReadyResults; k: string }) {
 export default function Home() {
   if (!isReady(results) || results.synthetic) {
     return (
-      <section className="section">
-        <h1>The 99% intrusion detector, tested on a network it has never seen</h1>
-        <Pending />
-      </section>
+      <div className="dossier">
+        <div className="dossier-cover">
+          <div className="stamp">PENDING</div>
+          <h1>The 99% intrusion detector, tested on a network it has never seen</h1>
+          <Pending />
+        </div>
+      </div>
     )
   }
   const r = results
@@ -85,136 +83,157 @@ export default function Home() {
   const h = headline(r, first)
   const names = Object.fromEntries(keys.map((k) => [k, name(k)]))
 
-  return (
-    <>
-      <section className="section">
-        <p className="eyebrow">Machine learning for network security</p>
-        <h1>The 99% intrusion detector, tested on a network it has never seen</h1>
-        <p className="lead">
-          Tutorials train a random forest on a public attack dataset and report about 99% accuracy. This project
-          repeats that, then asks the question a security team would ask: does it still catch attacks somewhere else?
-        </p>
-        {h ? (
-          <>
-            <dl className="compare">
-              <div>
-                <dt>Attacks caught in the lab ({name(h.train)})</dt>
-                <dd>
-                  {pct(h.labCaught)}
-                  <small>right {pct(h.labAccuracy)} of the time overall</small>
-                </dd>
+  const tabs = [
+    {
+      id: 'summary',
+      label: 'Executive Summary',
+      content: (
+        <div className="dossier-page">
+          <div className="page-stamp">DECLASSIFIED</div>
+          <h2>Subject: IDS Cross-Network Validation</h2>
+          <p className="dossier-lead">
+            Tutorials train a random forest on a public attack dataset and report about 99% accuracy. This project
+            repeats that, then asks the question a security team would ask: does it still catch attacks somewhere else?
+          </p>
+          {h && (
+            <div className="evidence-cards">
+              <div className="evidence-card evidence-card--lab">
+                <div className="evidence-label">Lab Environment ({name(h.train)})</div>
+                <div className="evidence-value">{pct(h.labCaught)}</div>
+                <div className="evidence-detail">attacks caught</div>
+                <div className="evidence-subtext">Accuracy: {pct(h.labAccuracy)}</div>
               </div>
-              <div className="after">
-                <dt>Attacks caught on a new network ({name(h.test)})</dt>
-                <dd>
-                  {pct(h.newCaught)}
-                  <small>{pct(h.newFalseAlarms)} of normal flows flagged by mistake</small>
-                </dd>
+              <div className="evidence-card evidence-card--field">
+                <div className="evidence-label">Field Test ({name(h.test)})</div>
+                <div className="evidence-value">{pct(h.newCaught)}</div>
+                <div className="evidence-detail">attacks caught</div>
+                <div className="evidence-subtext">{pct(h.newFalseAlarms)} false alarm rate</div>
               </div>
-            </dl>
-            {keys.map((k) => {
-              const each = headline(r, k)
-              return each ? <p key={k}>{verdict(each, names)}</p> : null
-            })}
-          </>
-        ) : null}
-        <p className="actions">
-          <Link className="button" href="/try">
-            Try the model on real flows
-          </Link>
-          <Link className="button secondary" href="/method">
-            How it was tested
-          </Link>
-        </p>
-      </section>
-
-      <section className="section" aria-labelledby="every-test">
-        <div className="section-head">
-          <h2 id="every-test">Every test, side by side</h2>
+            </div>
+          )}
+          {keys.map((k) => {
+            const each = headline(r, k)
+            return each ? <p key={k} className="verdict-line">{verdict(each, names)}</p> : null
+          })}
+          <div className="dossier-actions">
+            <Link className="button" href="/try">Test the model on live flows</Link>
+            <Link className="button secondary" href="/method">Review methodology</Link>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'evidence',
+      label: 'Test Results',
+      content: (
+        <div className="dossier-page">
+          <div className="page-stamp">EVIDENCE</div>
+          <h2>Every test, side by side</h2>
           <p>
             Each row changes one thing. Highlighted rows test the model on the other dataset, which it never saw during
             training. The two &ldquo;no model&rdquo; rows show why accuracy alone says little.
           </p>
+          <div className="evidence-grid">
+            {keys.map((k) => (
+              <EvidenceTable key={k} r={r} k={k} />
+            ))}
+          </div>
         </div>
-        <div className="grid">
-          {keys.map((k) => (
-            <ResultsTable key={k} r={r} k={k} />
-          ))}
-        </div>
-      </section>
-
-      <section className="section" aria-labelledby="leaned-on">
-        <div className="section-head">
-          <h2 id="leaned-on">What the lab model leaned on</h2>
+      ),
+    },
+    {
+      id: 'features',
+      label: 'Feature Analysis',
+      content: (
+        <div className="dossier-page">
+          <div className="page-stamp">ANALYSIS</div>
+          <h2>What the lab model leaned on</h2>
           <p>
             The ten features the tutorial-style model used most. IP addresses and port numbers describe the lab&rsquo;s
             machines, not the attacks, so a model that leans on them has partly memorised the lab.
           </p>
-        </div>
-        <div className="grid grid-2">
-          {keys.map((k) => (
-            <div className="card" key={k}>
-              <h3>{name(k)}</h3>
-              <p className="small muted">
-                IP addresses and ports carry {pct(identifierShare(r, k))} of the weight among these ten.
-              </p>
-              <Bars
-                title={`Top features for ${name(k)}`}
-                bars={(r.importances[k] ?? []).map((i) => ({
-                  label: i.feature,
-                  value: i.importance,
-                  highlight: IDENTIFIERS.includes(i.feature),
-                  ...(IDENTIFIERS.includes(i.feature) ? { note: i.feature.includes('PORT') ? 'port' : 'IP address' } : {}),
-                }))}
-              />
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="section" aria-labelledby="slip">
-        <div className="section-head">
-          <h2 id="slip">Which attacks get through on a new network</h2>
-          <p>Share of each attack type the random forest caught when it was moved to the other dataset.</p>
-        </div>
-        <div className="grid grid-2">
-          {keys.map((k) => {
-            const o = other(r, k)
-            const e = experiment(r, `cross-rf-${k}-to-${o}`)
-            const per = Object.entries(e?.metrics.perAttack ?? {})
-            return (
-              <div className="card" key={k}>
-                <h3>
-                  Trained on {name(k)}, tested on {name(o)}
-                </h3>
+          <div className="evidence-grid evidence-grid--2">
+            {keys.map((k) => (
+              <div className="dossier-exhibit" key={k}>
+                <h3>{name(k)}</h3>
+                <p className="small muted">
+                  IP addresses and ports carry {pct(identifierShare(r, k))} of the weight among these ten.
+                </p>
                 <Bars
-                  title={`Attacks caught on ${name(o)}`}
-                  max={1}
-                  bars={per.map(([attack, v]) => ({ label: `${attack} (${v.flows.toLocaleString('en-KE')})`, value: v.caught, highlight: v.caught < 0.5 }))}
+                  title={`Top features for ${name(k)}`}
+                  bars={(r.importances[k] ?? []).map((i) => ({
+                    label: i.feature,
+                    value: i.importance,
+                    highlight: IDENTIFIERS.includes(i.feature),
+                    ...(IDENTIFIERS.includes(i.feature) ? { note: i.feature.includes('PORT') ? 'port' : 'IP address' } : {}),
+                  }))}
                 />
               </div>
-            )
-          })}
+            ))}
+          </div>
         </div>
-      </section>
-
-      <section className="section" aria-labelledby="repeats">
-        <div className="section-head">
-          <h2 id="repeats">Repeated flows</h2>
+      ),
+    },
+    {
+      id: 'attacks',
+      label: 'Attack Breakdown',
+      content: (
+        <div className="dossier-page">
+          <div className="page-stamp">CLASSIFIED</div>
+          <h2>Which attacks get through on a new network</h2>
+          <p>Share of each attack type the random forest caught when it was moved to the other dataset.</p>
+          <div className="evidence-grid evidence-grid--2">
+            {keys.map((k) => {
+              const o = other(r, k)
+              const e = experiment(r, `cross-rf-${k}-to-${o}`)
+              const per = Object.entries(e?.metrics.perAttack ?? {})
+              return (
+                <div className="dossier-exhibit" key={k}>
+                  <h3>Trained on {name(k)}, tested on {name(o)}</h3>
+                  <Bars
+                    title={`Attacks caught on ${name(o)}`}
+                    max={1}
+                    bars={per.map(([attack, v]) => ({ label: `${attack} (${v.flows.toLocaleString('en-KE')})`, value: v.caught, highlight: v.caught < 0.5 }))}
+                  />
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'duplicates',
+      label: 'Data Quality',
+      content: (
+        <div className="dossier-page">
+          <div className="page-stamp">APPENDIX</div>
+          <h2>Repeated flows</h2>
           <p>
             Many flows in these datasets are exact repeats. With a random split, a copy of a test flow is often in the
             training data, so the model can pass by memory.
           </p>
+          <ul className="prose">
+            {keys.map((k) => (
+              <li key={k}>
+                {name(k)}: {pct(r.datasets[k]!.duplicateShare)} of the {r.datasets[k]!.rowsSampled.toLocaleString('en-KE')}{' '}
+                sampled flows repeat another flow exactly.
+              </li>
+            ))}
+          </ul>
         </div>
-        <ul className="prose">
-          {keys.map((k) => (
-            <li key={k}>
-              {name(k)}: {pct(r.datasets[k]!.duplicateShare)} of the {r.datasets[k]!.rowsSampled.toLocaleString('en-KE')}{' '}
-              sampled flows repeat another flow exactly.
-            </li>
-          ))}
-        </ul>
-      </section>
-    </>
+      ),
+    },
+  ]
+
+  return (
+    <div className="dossier">
+      <div className="dossier-cover">
+        <div className="stamp">REALITY CHECK</div>
+        <h1>The 99% intrusion detector, tested on a network it has never seen</h1>
+        <p className="dossier-classification">Machine Learning for Network Security // Cross-Network Validation Report</p>
+      </div>
+      <DossierTabs tabs={tabs} />
+    </div>
   )
 }
