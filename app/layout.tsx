@@ -14,8 +14,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   colorScheme: 'light dark',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#151a1f' },
+    { media: '(prefers-color-scheme: light)', color: '#faf8f5' },
+    { media: '(prefers-color-scheme: dark)', color: '#1a1714' },
   ],
 }
 
@@ -32,7 +32,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <div className="wrap">
             <Link className="brand" href="/">
               <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-                <rect width="32" height="32" rx="7" fill="var(--accent)" />
+                <rect width="32" height="32" rx="4" fill="var(--accent)" />
+                {/* Shield outline */}
                 <path
                   d="M16 6 24 9v6.5c0 5-3.4 8.7-8 10.5-4.6-1.8-8-5.5-8-10.5V9z"
                   fill="none"
@@ -40,12 +41,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   strokeWidth="2"
                   strokeLinejoin="round"
                 />
+                {/* Crack running through the shield */}
                 <path
-                  d="M14.2 13.2a2.2 2.2 0 1 1 2.9 2.1c-.7.3-1.1.8-1.1 1.5v.4M16 20.2v.3"
+                  d="M16 8 14.5 13 17 15 14 19 16.5 24"
                   fill="none"
                   stroke="var(--accent-text)"
-                  strokeWidth="2"
+                  strokeWidth="1.5"
                   strokeLinecap="round"
+                  strokeLinejoin="round"
+                  opacity="0.9"
                 />
               </svg>
               {SITE_NAME}
